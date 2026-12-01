@@ -1,0 +1,6 @@
+{
+  "name": "NightTherm",
+  "description": "Low-power overnight room and device temperature logger with rolling 7-hour charts, CSV export, and home screen widget.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
