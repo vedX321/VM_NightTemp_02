@@ -127,7 +127,7 @@ fun NightThermApp(viewModel: NightThermViewModel = viewModel()) {
           TopAppBar(
             title = {
               Text(
-                text = "NightTherm",
+                text = "NightTherm V2",
                 style = MaterialTheme.typography.headlineMedium,
               )
             },
@@ -314,6 +314,7 @@ fun NightThermApp(viewModel: NightThermViewModel = viewModel()) {
                   onRefreshSnapshot = viewModel::refreshLiveSnapshot,
                   onIntervalChange = viewModel::setIntervalMinutes,
                   onWindowHoursChange = viewModel::setChartWindowHours,
+                  onChartFitAllChange = viewModel::setChartFitAll,
                 )
               }
 
@@ -323,9 +324,11 @@ fun NightThermApp(viewModel: NightThermViewModel = viewModel()) {
                   totalReadingCount = totalReadingCount,
                   estimatedStorageKb = estimatedStorageKb,
                   useFahrenheit = preferences.useFahrenheit,
+                  chartFitAll = preferences.chartFitAll,
                   inspectedDetail = inspectedDetail,
                   onOpenSession = viewModel::openSessionDetail,
                   onCloseSession = viewModel::closeSessionDetail,
+                  onChartFitAllChange = viewModel::setChartFitAll,
                   onSaveSessionCsv = viewModel::requestSaveSessionCsv,
                   onShareSessionCsv = viewModel::shareSessionCsv,
                   onDeleteSession = viewModel::deleteSession,

@@ -204,6 +204,13 @@ class NightThermViewModel(application: Application) : AndroidViewModel(applicati
     }
   }
 
+  fun setChartFitAll(fitAll: Boolean) {
+    viewModelScope.launch {
+      repository.preferences.setChartFitAll(fitAll)
+      NightThermWidgetUpdater.refreshAll(app)
+    }
+  }
+
   fun setCalibrationOffsetC(offsetC: Float) {
     viewModelScope.launch {
       repository.preferences.setCalibrationOffsetC(offsetC)

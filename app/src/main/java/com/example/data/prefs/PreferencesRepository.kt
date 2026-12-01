@@ -20,6 +20,7 @@ data class UserPreferences(
   val intervalMinutes: Int = 5,
   val calibrationOffsetC: Float = 0.0f,
   val chartWindowHours: Int = 7,
+  val chartFitAll: Boolean = false,
   val useExactAlarmsIfPermitted: Boolean = false,
 )
 
@@ -31,6 +32,7 @@ class PreferencesRepository(private val context: Context) {
     val INTERVAL_MINUTES = intPreferencesKey("interval_minutes")
     val CALIBRATION_OFFSET_C = floatPreferencesKey("calibration_offset_c")
     val CHART_WINDOW_HOURS = intPreferencesKey("chart_window_hours")
+    val CHART_FIT_ALL = booleanPreferencesKey("chart_fit_all")
     val USE_EXACT_ALARMS = booleanPreferencesKey("use_exact_alarms")
   }
 
@@ -42,6 +44,7 @@ class PreferencesRepository(private val context: Context) {
         intervalMinutes = (prefs[Keys.INTERVAL_MINUTES] ?: 5).coerceIn(1, 60),
         calibrationOffsetC = (prefs[Keys.CALIBRATION_OFFSET_C] ?: 0.0f).coerceIn(-5.0f, 5.0f),
         chartWindowHours = (prefs[Keys.CHART_WINDOW_HOURS] ?: 7).coerceAtLeast(7),
+        chartFitAll = prefs[Keys.CHART_FIT_ALL] ?: false,
         useExactAlarmsIfPermitted = prefs[Keys.USE_EXACT_ALARMS] ?: false,
       )
     }
@@ -67,6 +70,10 @@ class PreferencesRepository(private val context: Context) {
 
   suspend fun setChartWindowHours(hours: Int) {
     context.dataStore.edit { it[Keys.CHART_WINDOW_HOURS] = hours.coerceAtLeast(7) }
+  }
+
+  suspend fun setChartFitAll(fitAll: Boolean) {
+    context.dataStore.edit { it[Keys.CHART_FIT_ALL] = fitAll }
   }
 
   suspend fun setUseExactAlarms(enabled: Boolean) {

@@ -54,6 +54,7 @@ private data class WidgetUiData(
   val isRecording: Boolean,
   val isCharging: Boolean,
   val isDarkMode: Boolean,
+  val chartFitAll: Boolean,
   val sparklineBitmap: Bitmap,
 )
 
@@ -101,7 +102,8 @@ class NightThermWidget : GlanceAppWidget() {
       val max7h = readings7h.maxOfOrNull { it.calibratedTempC }
       val range7hText =
         if (min7h != null && max7h != null) {
-          "7h: ${min7h.formatTempWithUnit(prefs.useFahrenheit)} – ${max7h.formatTempWithUnit(prefs.useFahrenheit)}"
+          val modeTag = if (prefs.chartFitAll) "7h Fit" else "Recent"
+          "$modeTag: ${min7h.formatTempWithUnit(prefs.useFahrenheit)} – ${max7h.formatTempWithUnit(prefs.useFahrenheit)}"
         } else {
           "7h: No logged samples yet"
         }
@@ -122,6 +124,7 @@ class NightThermWidget : GlanceAppWidget() {
             nowMs = now,
             useFahrenheit = prefs.useFahrenheit,
             isDarkMode = prefs.isDarkMode,
+            fitAll = prefs.chartFitAll,
           )
         }
 
@@ -133,6 +136,7 @@ class NightThermWidget : GlanceAppWidget() {
         isRecording = activeSession != null,
         isCharging = isCharging,
         isDarkMode = prefs.isDarkMode,
+        chartFitAll = prefs.chartFitAll,
         sparklineBitmap = sparkline,
       )
     }
@@ -145,6 +149,7 @@ class NightThermWidget : GlanceAppWidget() {
     val inkPrimary = if (data.isDarkMode) Color(0xFFE6EDF5) else Color(0xFF121A24)
     val inkMuted = if (data.isDarkMode) Color(0xFF93A4B8) else Color(0xFF54657A)
     val accent = if (data.isDarkMode) Color(0xFFF5A623) else Color(0xFF1E4E79)
+    val coolAccent = if (data.isDarkMode) Color(0xFF56CCF2) else Color(0xFF1E4E79)
     val liveGreen = if (data.isDarkMode) Color(0xFF4ADE80) else Color(0xFF15803D)
     val chargeCoral = if (data.isDarkMode) Color(0xFFF27474) else Color(0xFFDC2626)
 
@@ -167,10 +172,28 @@ class NightThermWidget : GlanceAppWidget() {
         verticalAlignment = Alignment.Vertical.CenterVertically,
       ) {
         Text(
-          text = "NightTherm",
+          text = "NightTherm V2",
           style = TextStyle(color = ColorProvider(inkPrimary), fontSize = 13.sp, fontWeight = FontWeight.Bold),
         )
         Spacer(modifier = GlanceModifier.defaultWeight())
+        Box(
+          modifier =
+            GlanceModifier.background(ColorProvider(cardColor))
+              .cornerRadius(8.dp)
+              .clickable(actionRunCallback<ToggleWidgetChartModeAction>())
+              .padding(horizontal = 8.dp, vertical = 3.dp),
+        ) {
+          Text(
+            text = if (data.chartFitAll) "Fit All" else "Normal",
+            style =
+              TextStyle(
+                color = ColorProvider(coolAccent),
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+              ),
+          )
+        }
+        Spacer(modifier = GlanceModifier.width(6.dp))
         Text(
           text = data.statusText,
           style =
@@ -217,7 +240,7 @@ class NightThermWidget : GlanceAppWidget() {
             provider = ImageProvider(data.sparklineBitmap),
             contentDescription = "Last 7 hours temperature sparkline",
             contentScale = ContentScale.FillBounds,
-            modifier = GlanceModifier.fillMaxWidth().height(42.dp),
+            modifier = GlanceModifier.fillMaxWidth().height(46.dp),
           )
         }
       }

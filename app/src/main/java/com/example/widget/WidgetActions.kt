@@ -55,3 +55,18 @@ class ToggleSessionWidgetAction : ActionCallback {
     }
   }
 }
+
+class ToggleWidgetChartModeAction : ActionCallback {
+  override suspend fun onAction(
+    context: Context,
+    glanceId: GlanceId,
+    parameters: ActionParameters,
+  ) {
+    val app = context.applicationContext as NightThermApplication
+    withContext(Dispatchers.IO) {
+      val current = app.repository.preferences.getOnce()
+      app.repository.preferences.setChartFitAll(!current.chartFitAll)
+      NightThermWidgetUpdater.refreshAll(context)
+    }
+  }
+}

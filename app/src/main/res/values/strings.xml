@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NightTherm</string>
+    <string name="app_name">NightTherm V2</string>
     <string name="widget_description">Shows latest overnight temperature, 7-hour trend sparkline, and quick logging controls.</string>
     <string name="nav_monitor">Monitor</string>
     <string name="nav_history">History</string>

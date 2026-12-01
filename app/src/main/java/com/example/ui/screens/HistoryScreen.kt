@@ -61,9 +61,11 @@ fun HistoryScreen(
   totalReadingCount: Int,
   estimatedStorageKb: Double,
   useFahrenheit: Boolean,
+  chartFitAll: Boolean,
   inspectedDetail: SessionDetailState?,
   onOpenSession: (Long) -> Unit,
   onCloseSession: () -> Unit,
+  onChartFitAllChange: (Boolean) -> Unit,
   onSaveSessionCsv: (Long) -> Unit,
   onShareSessionCsv: (Long) -> Unit,
   onDeleteSession: (Long) -> Unit,
@@ -79,6 +81,8 @@ fun HistoryScreen(
     SessionDetailView(
       detail = inspectedDetail,
       useFahrenheit = useFahrenheit,
+      chartFitAll = chartFitAll,
+      onChartFitAllChange = onChartFitAllChange,
       onBack = onCloseSession,
       onSaveCsv = { onSaveSessionCsv(inspectedDetail.session.id) },
       onShareCsv = { onShareSessionCsv(inspectedDetail.session.id) },
@@ -395,6 +399,8 @@ private fun SessionCard(
 private fun SessionDetailView(
   detail: SessionDetailState,
   useFahrenheit: Boolean,
+  chartFitAll: Boolean,
+  onChartFitAllChange: (Boolean) -> Unit,
   onBack: () -> Unit,
   onSaveCsv: () -> Unit,
   onShareCsv: () -> Unit,
@@ -458,16 +464,35 @@ private fun SessionDetailView(
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(modifier = Modifier.padding(16.dp)) {
-          Text(
-            text = "Session Thermal Curve",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-          )
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = "Session Thermal Curve",
+              style = MaterialTheme.typography.titleMedium,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+              androidx.compose.material3.FilterChip(
+                selected = !chartFitAll,
+                onClick = { onChartFitAllChange(false) },
+                label = { Text("Normal", style = MaterialTheme.typography.labelSmall) },
+              )
+              androidx.compose.material3.FilterChip(
+                selected = chartFitAll,
+                onClick = { onChartFitAllChange(true) },
+                label = { Text("Fit All", style = MaterialTheme.typography.labelSmall) },
+              )
+            }
+          }
           Spacer(modifier = Modifier.height(12.dp))
           ThermalChart(
             readings = detail.readings,
             useFahrenheit = useFahrenheit,
             windowHours = null,
+            fitAll = chartFitAll,
           )
         }
       }

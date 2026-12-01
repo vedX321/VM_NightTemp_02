@@ -96,6 +96,7 @@ fun MonitorScreen(
   onRefreshSnapshot: () -> Unit,
   onIntervalChange: (Int) -> Unit,
   onWindowHoursChange: (Int) -> Unit,
+  onChartFitAllChange: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val thermalPalette = LocalThermalPalette.current
@@ -173,6 +174,31 @@ fun MonitorScreen(
             }
           }
 
+          Spacer(modifier = Modifier.height(6.dp))
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = "Scale:",
+              style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FilterChip(
+              selected = !preferences.chartFitAll,
+              onClick = { onChartFitAllChange(false) },
+              label = { Text("Normal", style = MaterialTheme.typography.labelMedium) },
+              modifier = Modifier.testTag("chart_mode_normal"),
+            )
+            FilterChip(
+              selected = preferences.chartFitAll,
+              onClick = { onChartFitAllChange(true) },
+              label = { Text("Fit All", style = MaterialTheme.typography.labelMedium) },
+              modifier = Modifier.testTag("chart_mode_fit_all"),
+            )
+          }
+
           if (minTemp != null && maxTemp != null && avgTemp != null) {
             Spacer(modifier = Modifier.height(12.dp))
             Row(
@@ -206,6 +232,7 @@ fun MonitorScreen(
             readings = windowReadings,
             useFahrenheit = preferences.useFahrenheit,
             windowHours = preferences.chartWindowHours,
+            fitAll = preferences.chartFitAll,
           )
         }
       }
